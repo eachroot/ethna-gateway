@@ -20,7 +20,7 @@ Nginx 会先向 Kinpin 查询对应 `.eth` 站点。设置已开启，且最新�
 
 在项目目录运行 `node --test homepage/home.test.mjs` 可以检查页面语言、地址转换和静态资源路由。发布脚本通过 Cloudflare 的内容更新接口上传 `ethna-geo-gateway` 的模块，同时保留线上 Worker 的绑定和路由。[Cloudflare 内容更新接口](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/content/methods/update/)
 
-Cloudflare Workers Builds 跟踪 `puremixlab/ethna-gateway` 的 `main` 分支。推送或合并到 `main` 后，Cloudflare 先运行 `node --test homepage/home.test.mjs`，通过后执行 `node scripts/deploy-worker.mjs` 发布 Worker。发布命令提供 `CLOUDFLARE_ACCOUNT_ID`，Workers Builds 提供构建令牌。本地可运行 `node scripts/deploy-worker.mjs --dry-run` 检查上传清单。[Workers Builds 配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+仓库迁移后，请在 Cloudflare Workers Builds 中核对 `ethna-geo-gateway` 绑定的仓库是否为 [eachroot/ethna-gateway](https://github.com/eachroot/ethna-gateway)，生产分支是否为 `main`。推送或合并到 `main` 后，检查对应提交的构建日志，确认先运行 `node --test homepage/home.test.mjs`，通过后执行 `node scripts/deploy-worker.mjs` 发布 Worker。发布命令提供 `CLOUDFLARE_ACCOUNT_ID`，Workers Builds 提供构建令牌。本地可运行 `node scripts/deploy-worker.mjs --dry-run` 检查上传清单。[Workers Builds 配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
 
 | 文件 | 上传类型 |
 | --- | --- |
