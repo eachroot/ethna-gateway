@@ -1,4 +1,6 @@
-# ethna.me 公共网关
+# Ethna Gateway · ethna.me 公共网关
+
+Ethna Gateway 为 [EachRoot（森邻）](https://github.com/eachroot) 提供 IPFS 和 IPNS 公共网关，支持 ENS 与 DNSLink 解析。
 
 `<name>.ethna.me` 对应 `<name>.eth`。Kubo 使用自建的 `dns.ethna.me` 查询 ENS 网站记录，并根据结果获取 IPFS 或 IPNS 内容。Nginx 保留站内路径，Cloudflare 提供公网 HTTPS。
 
@@ -6,11 +8,11 @@
 
 同一个根域上的路径页面使用浏览器沙盒隔离，页面无法使用同源存储和 Service Worker。需要这些功能的站点可通过各自的子域访问。
 
-## 通过 Kinpin 提供固定版本
+## 通过 KinPin 提供固定版本
 
-公共网关可以独立解析公开的 ENS 记录。把一个 `.eth` 站点登记到 Kinpin 后，可以在 [Kinpin 站点设置](https://pin.ethna.me/settings) 启用「通过公共网关提供已核验版本」。例如 `puremix.eth` 的读者继续使用 `puremix.ethna.me`，Kinpin 从服务器上的已固定数据提供站点。
+公共网关可以独立解析公开的 ENS 记录。把一个 `.eth` 站点登记到 KinPin 后，可以在 [KinPin 站点设置](https://pin.ethna.me/settings) 启用「通过公共网关提供已核验版本」。例如 `puremix.eth` 的读者继续使用 `puremix.ethna.me`，KinPin 从服务器上的已固定数据提供站点。
 
-Nginx 会先向 Kinpin 查询对应 `.eth` 站点。设置已开启，且最新的 ENS 内容记录仍指向快照来源时，Kinpin 返回核验过的版本。其他请求沿用原有的 Kubo 解析流程。这个入口由通用配置提供，每个站点通过自己的设置启用。[Kinpin API](../kinpage-hosting/API.md#公共网关设置)
+Nginx 会先向 KinPin 查询对应 `.eth` 站点。设置已开启，且最新的 ENS 内容记录仍指向快照来源时，KinPin 返回核验过的版本。其他请求沿用原有的 Kubo 解析流程。这个入口由通用配置提供，每个站点通过自己的设置启用。[KinPin API](https://github.com/eachroot/kinpin/blob/main/API.md#站点信息和公共网关)
 
 ## 首页
 
