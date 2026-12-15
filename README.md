@@ -8,6 +8,8 @@ Ethna Gateway 为 [EachRoot（森邻）](https://github.com/eachroot) 提供 IPF
 
 同一个根域上的路径页面使用浏览器沙盒隔离，页面无法使用同源存储和 Service Worker。需要这些功能的站点可通过各自的子域访问。
 
+按照 [EachRoot 域名规划](https://eachroot.org/#domains)，`kinpin.eachroot.com` 和 `kinlink.eachroot.com` 分别用于未来的站点管理和设备协同。现有网关、DNSLink、托管站点、快照和 IPFS 节点直连地址保持不变。
+
 ## 通过 KinPin 提供固定版本
 
 公共网关可以独立解析公开的 ENS 记录。把一个 `.eth` 站点登记到 KinPin 后，可以在 [KinPin 站点设置](https://pin.ethna.me/settings) 启用「通过公共网关提供已核验版本」。例如 `puremix.eth` 的读者继续使用 `puremix.ethna.me`，KinPin 从服务器上的已固定数据提供站点。
