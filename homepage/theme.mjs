@@ -1,3 +1,4 @@
+export const gatewayName = "Ethna Gateway";
 export const gatewayDomain = "ethna.me";
 export const gatewayOrigin = `https://${gatewayDomain}`;
 export const assetVersion = "v31";
