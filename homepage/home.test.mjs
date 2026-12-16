@@ -373,3 +373,11 @@ test("includes accessibility, preload, and error primary-action details", async 
     ).text();
     assert.match(errHtml, /class="opt is-primary"/);
 });
+
+test("DNSLink placeholder is text in both languages", async () => {
+    for (const lang of ["en", "zh"]) {
+        const html = await request("/?lang=" + lang).text();
+        assert.match(html, /_dnslink\.&lt;name&gt;/);
+        assert.doesNotMatch(html, /_dnslink\.<name>/i);
+    }
+});
