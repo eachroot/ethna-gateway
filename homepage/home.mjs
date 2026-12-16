@@ -477,7 +477,7 @@ function markup(url, language, invalidInput) {
                 </div>
                 <div class="split-copy">
                     <h2>${t.ensBlockTitle}</h2>
-                    <p>${t.ensBlockText}</p>
+                    <p>${escapeHtml(t.ensBlockText)}</p>
                     <div class="diag-foot">
                         <a class="limo-cta dns-trigger" href="${dnslinkQuery}" data-dns-trigger data-name="puremix.eth" data-open-label="${escapeHtml(t.s1Link)}" data-open-tpl="${escapeHtml(t.s1LinkTpl)}" data-close-label="${escapeHtml(t.dnsHide)}" aria-expanded="false" aria-controls="dnslink-panel">
                             <span data-dns-label>${t.s1Link}</span> <span class="dns-caret" aria-hidden="true">↓</span>

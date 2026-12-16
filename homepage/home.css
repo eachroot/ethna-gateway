@@ -568,6 +568,13 @@ h1 {
 @keyframes seq-draw { to { stroke-dashoffset: 0; } }
 
 .diag-foot { margin-top: 1.5rem; }
+.diag-foot .dns-trigger {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+.dns-trigger .dns-caret { flex: none; }
 .dns-caret { display: inline-block; transition: transform 160ms ease; }
 .dns-trigger[aria-expanded="true"] .dns-caret { transform: rotate(180deg); }
 .dns-panel {
@@ -729,13 +736,24 @@ h1 {
     .proto-label { border-right: 0; border-bottom: 1.5px solid var(--ink); }
     .feat-grid { grid-template-columns: 1fr; gap: 1.75rem; }
     .routes, .steps-stack { grid-template-columns: 1fr; }
-    .split-block, .split-seq, .split-eq { grid-template-columns: 1fr; min-height: 0; }
+    .split-block, .split-seq, .split-eq { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .split-seq .split-copy { order: -1; }
 }
 
-@media (max-width: 38rem) {
+@media (max-width: 55rem) {
     .nav-section, .nav-cta { display: none; }
+}
+
+@media (max-width: 38rem) {
+    .bar-inner { gap: 0.75rem; flex-wrap: wrap; padding-block: 0.625rem; }
+    .bar nav { gap: 0.5rem; flex-wrap: wrap; }
+    .bar .mark img { height: clamp(1.45rem, 6.4vw, 2rem); }
+    .palette-bar { gap: 0.125rem; }
     .foot-top, .foot-bot { padding: 1.25rem; }
+}
+
+@media (max-width: 22rem) {
+    .bar-inner, .bar nav { justify-content: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
