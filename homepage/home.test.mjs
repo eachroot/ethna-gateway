@@ -48,7 +48,7 @@ test("converts ENS and IPNS addresses into gateway URLs", () => {
         ["Puremix.ETH", "https://puremix.ethna.me/"],
         ["puremix.eth/post/?a=b#notes", "https://puremix.ethna.me/post/?a=b#notes"],
         ["kinpage.puremix.eth", "https://ethna.me/ipns/kinpage.puremix.eth/"],
-        ["Kinpage.Puremix.ETH/post/?a=b#notes", "https://ethna.me/ipns/kinpage.puremix.eth/post/?a=b#notes"],
+        ["KinPage.Puremix.ETH/post/?a=b#notes", "https://ethna.me/ipns/kinpage.puremix.eth/post/?a=b#notes"],
         ["a.b.c.eth", "https://ethna.me/ipns/a.b.c.eth/"],
         ["/ipns/puremix.eth/", "https://ethna.me/ipns/puremix.eth/"],
         ["/ipns/kinpage.puremix.eth/", "https://ethna.me/ipns/kinpage.puremix.eth/"],
@@ -120,7 +120,13 @@ test("declares locale canonicals, a site name, and a public share image", async 
         assert.match(html, /rel="alternate" hreflang="x-default" href="https:\/\/ethna\.me\/"/);
         const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
         assert.equal(schema["@type"], "WebSite");
-        assert.equal(schema.name, "ethna.me");
+        assert.equal(schema.name, "Ethna Gateway");
+        assert.equal(schema.alternateName, "ethna.me");
+        assert.equal(schema.url, "https://ethna.me/");
+        assert.match(html, /<title>Ethna Gateway · /);
+        assert.ok(html.includes(`<meta property="og:site_name" content="Ethna Gateway">`));
+        assert.match(html, /Ethna DNS/);
+        assert.ok(html.includes(`<a href="https://github.com/eachroot">EachRoot`));
     }
 });
 
@@ -226,7 +232,7 @@ test("routes multi-level ENS names through the root origin with X-Ethna-Ens-Name
         });
     });
 
-    const url = new URL("https://ethna.me/ipns/Kinpage.Puremix.ETH/posts/1/?v=2");
+    const url = new URL("https://ethna.me/ipns/KinPage.Puremix.ETH/posts/1/?v=2");
     const response = await routeIpnsPath(new Request(url), url, "test-token");
     assert.equal(response.status, 200);
     assert.equal(await response.text(), "kinpage ok");

@@ -1,4 +1,4 @@
-import { escapeHtml, gatewayDomain, gatewayOrigin, shareImagePath } from "./theme.mjs";
+import { escapeHtml, gatewayDomain, gatewayName, gatewayOrigin, shareImagePath } from "./theme.mjs";
 
 const homeUrl = `${gatewayOrigin}/`;
 const languages = {
@@ -26,11 +26,11 @@ export function indexMetadata(url, language, { title, description }) {
     const { locale, imageAlt } = languages[language];
     const alternateLocale = languages[language === "zh" ? "en" : "zh"].locale;
     const image = gatewayOrigin + shareImagePath;
-    const website = { "@context": "https://schema.org", "@type": "WebSite", name: gatewayDomain, url: homeUrl };
+    const website = { "@context": "https://schema.org", "@type": "WebSite", name: gatewayName, alternateName: gatewayDomain, url: homeUrl };
     return `<link rel="canonical" href="${canonical}">
     ${alternates.map(({ tag, url }) => `<link rel="alternate" hreflang="${tag}" href="${url}">`).join("\n    ")}
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="${gatewayDomain}">
+    <meta property="og:site_name" content="${gatewayName}">
     <meta property="og:url" content="${canonical}">
     <meta property="og:title" content="${escapeHtml(title)}">
     <meta property="og:description" content="${escapeHtml(description)}">

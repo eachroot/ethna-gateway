@@ -1,7 +1,7 @@
 import { ipnsName, isValidEnsName, singleEnsName } from "../ipns-route.mjs";
 import {
     appleTouchIconPath, assetVersion, baseCss, brandHtml, escapeHtml, faviconIcoPath, faviconPath, fontPath,
-    gatewayDomain, gatewayOrigin, iconLinks, langSwitchHtml, languageFor, logoPath, shareImagePath,
+    gatewayDomain, gatewayName, gatewayOrigin, iconLinks, langSwitchHtml, languageFor, logoPath, shareImagePath,
 } from "./theme.mjs";
 import { crawlerResources, indexMetadata } from "./seo.mjs";
 
@@ -18,7 +18,7 @@ const dnslinkQuery = `https://dns.${gatewayDomain}/dns-query?name=_dnslink.purem
 const copy = {
     zh: {
         lang: "zh-CN",
-        title: "ethna.me · ENS 与 IPNS 公共网关",
+        title: `${gatewayName} · ENS 与 IPNS 公共网关`,
         description: "在浏览器通过 HTTPS 打开 .eth 网站或原生 IPNS 地址。支持 ENS 解析、DNSLink 查询和保留 /ipns/ 路径。",
         skip: "跳到正文",
         nav: "主导航",
@@ -50,7 +50,7 @@ const copy = {
         f4Title: "多级子域兼容",
         f4Text: "多级 .eth 名称通过 /ipns/ 路径沙盒化访问，站内跳转不丢失。",
         f5Title: "实时 DNSLink 探测",
-        f5Text: "内置 dns.ethna.me 查询接口，随时排查 _dnslink TXT 记录。",
+        f5Text: "通过 Ethna DNS（dns.ethna.me）查询 _dnslink TXT 记录。",
         f6Title: "统一错误引导",
         f6Text: "解析失败、节点超时或格式错误时给出明确原因与下一步操作。",
         routesTitle: "三种访问入口",
@@ -101,7 +101,7 @@ const copy = {
         footDns: "DNSLink 查询",
         footNative: "原生 IPNS",
         top: "回到顶部",
-        footer: "ENS 与 IPNS 公共网关",
+        footer: "EachRoot（森邻）",
         palettesLabel: "切换配色",
         pMint: "薄荷绿",
         pTerra: "陶土橙",
@@ -111,7 +111,7 @@ const copy = {
     },
     en: {
         lang: "en",
-        title: "ethna.me · Public ENS & IPNS gateway",
+        title: `${gatewayName} · Public ENS & IPNS gateway`,
         description: "Open ENS .eth websites and native IPNS addresses over HTTPS. Look up DNSLink records or keep the /ipns/ path in your browser.",
         skip: "Skip to content",
         nav: "Main navigation",
@@ -143,7 +143,7 @@ const copy = {
         f4Title: "Subdomain compatible",
         f4Text: "Multi-level .eth names resolve cleanly under /ipns/ without losing paths.",
         f5Title: "Live DNSLink lookup",
-        f5Text: "Inspect _dnslink TXT records directly via dns.ethna.me.",
+        f5Text: "Inspect _dnslink TXT records with Ethna DNS at dns.ethna.me.",
         f6Title: "Clear error guidance",
         f6Text: "Actionable status pages when resolution fails or upstream nodes time out.",
         routesTitle: "Three live routes",
@@ -194,7 +194,7 @@ const copy = {
         footDns: "DNSLink query",
         footNative: "Native IPNS",
         top: "Back to top",
-        footer: "Public ENS & IPNS gateway",
+        footer: "EachRoot",
         palettesLabel: "Switch palette",
         pMint: "Mint",
         pTerra: "Terracotta",
@@ -317,8 +317,8 @@ function markup(url, language, invalidInput) {
                     <p class="sr-only" aria-live="polite" data-preview-live></p>
                 </form>
                 <p class="examples">${t.examples}
-                    <span class="example-item"><a href="${exampleSite}" data-fill="puremix.eth">puremix.ethna.me</a><a class="example-go" href="${exampleSite}" aria-label="${escapeHtml(t.open)} puremix.ethna.me">↗</a></span>
-                    <span class="example-item"><a href="${examplePath}" data-fill="/ipns/puremix.eth">ethna.me/ipns/puremix.eth</a><a class="example-go" href="${examplePath}" aria-label="${escapeHtml(t.open)} ethna.me/ipns/puremix.eth">↗</a></span>
+                    <span class="example-item"><a href="${exampleSite}" data-fill="puremix.eth">puremix.ethna.me</a><a class="example-go" href="${exampleSite}" aria-label="${escapeHtml(t.open)} puremix.ethna.me">${escapeHtml(t.open)}</a></span>
+                    <span class="example-item"><a href="${examplePath}" data-fill="/ipns/puremix.eth">ethna.me/ipns/puremix.eth</a><a class="example-go" href="${examplePath}" aria-label="${escapeHtml(t.open)} ethna.me/ipns/puremix.eth">${escapeHtml(t.open)}</a></span>
                 </p>
             </div>
         </section>
@@ -640,7 +640,7 @@ function markup(url, language, invalidInput) {
                             <h3>${t.st3Title}</h3>
                         </div>
                         <p>${t.st3Text}</p>
-                        <a class="limo-cta limo-cta-white" href="${exampleSite}">${t.st3Btn} ↗</a>
+                        <a class="limo-cta limo-cta-white" href="${exampleSite}">${t.st3Btn}</a>
                     </li>
                 </ol>
             </div>
@@ -665,7 +665,7 @@ function markup(url, language, invalidInput) {
                 </ul>
             </div>
             <div class="foot-bot">
-                <p class="foot-note">${t.footer}</p>
+                <p class="foot-note">${gatewayName} · <a href="https://github.com/eachroot">${t.footer}</a></p>
                 <ul class="foot-links">
                     <li><a href="${exampleSite}">puremix.ethna.me</a></li>
                     <li><a href="${examplePath}">/ipns/puremix.eth</a></li>

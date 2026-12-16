@@ -1,8 +1,8 @@
 # 用 Cloudflare 和 Kubo 搭建 ENS 公共网关
 
-邻页（Kinpage）可以把站点发布到 IPFS，再用 IPNS 指向当前版本。部署公共网关以后，读者就能用普通浏览器打开 `https://puremix.ethna.me/`，访问 `puremix.eth` 指向的网页和图片。新增符合格式的 ENS 站点时，同一条通配 DNS 记录就能接住请求。
+KinPage（邻页）可以把站点发布到 IPFS，再用 IPNS 指向当前版本。部署公共网关以后，读者就能用普通浏览器打开 `https://puremix.ethna.me/`，访问 `puremix.eth` 指向的网页和图片。新增符合格式的 ENS 站点时，同一条通配 DNS 记录就能接住请求。
 
-本文以已部署的 `ethna.me` 为例。照着配置自己的网关时，把示例中的域名、证书文件名和 ENS 测试站点换成自己的。第 5 节完成基础网关，第 6 节配置地区访问规则，第 7 节接入自建 DNSLink 解析。
+本文以 Ethna Gateway（`ethna.me`）为例。照着配置自己的网关时，把示例中的域名、证书文件名和 ENS 测试站点换成自己的。第 5 节完成基础网关，第 6 节配置地区访问规则，第 7 节接入自建 DNSLink 解析。
 
 ## 1. 一次访问经过哪些服务
 

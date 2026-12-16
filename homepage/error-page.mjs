@@ -1,5 +1,5 @@
 import {
-    baseCss, brandHtml, escapeHtml, fontPath, gatewayDomain, gatewayOrigin, iconLinks, langSwitchHtml, languageFor,
+    baseCss, brandHtml, escapeHtml, fontPath, gatewayDomain, gatewayName, gatewayOrigin, iconLinks, langSwitchHtml, languageFor,
 } from "./theme.mjs";
 
 export { gatewayDomain };
@@ -56,7 +56,7 @@ const copy = {
         regionValue: "中国大陆",
         network: "网络",
         requestId: "请求编号",
-        footer: "ethna.me 是 ENS 与 IPNS 公共网关。",
+        footer: `${gatewayName} 为 ENS 与 IPNS 网站提供公共网关服务。`,
         kinds: {
             "invalid-address": {
                 label: "地址格式错误",
@@ -116,7 +116,7 @@ const copy = {
         regionValue: "Mainland China",
         network: "Network",
         requestId: "Request ID",
-        footer: "ethna.me is a public gateway for ENS and IPNS.",
+        footer: `${gatewayName} provides public access to ENS and IPNS websites.`,
         kinds: {
             "invalid-address": {
                 label: "Invalid address",
@@ -293,7 +293,7 @@ export function renderErrorPage(request, url, options) {
     <meta name="theme-color" content="#eeede7" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
     <meta name="robots" content="noindex">
-    <title>${status} · ${escapeHtml(k.title)} · ethna.me</title>
+    <title>${status} · ${escapeHtml(k.title)} · ${gatewayName}</title>
     ${iconLinks(assetOrigin)}
     <style>${baseCss(assetOrigin + fontPath)}${errorCss}</style>
 </head>

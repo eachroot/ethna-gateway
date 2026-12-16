@@ -1,6 +1,6 @@
-# Ethna Gateway · ethna.me 公共网关
+# Ethna Gateway · ENS 与 IPNS 公共网关
 
-Ethna Gateway 为 [EachRoot（森邻）](https://github.com/eachroot) 提供 IPFS 和 IPNS 公共网关，支持 ENS 与 DNSLink 解析。
+本仓库提供 [EachRoot（森邻）](https://github.com/eachroot) 的两项开源服务。**Ethna Gateway** 让读者通过 [ethna.me](https://ethna.me/) 访问网站，**Ethna DNS** 将 ENS 网站记录转换为 DNSLink 记录。
 
 `<name>.ethna.me` 对应 `<name>.eth`。Kubo 使用自建的 `dns.ethna.me` 查询 ENS 网站记录，并根据结果获取 IPFS 或 IPNS 内容。Nginx 保留站内路径，Cloudflare 提供公网 HTTPS。
 
@@ -8,13 +8,19 @@ Ethna Gateway 为 [EachRoot（森邻）](https://github.com/eachroot) 提供 IPF
 
 同一个根域上的路径页面使用浏览器沙盒隔离，页面无法使用同源存储和 Service Worker。需要这些功能的站点可通过各自的子域访问。
 
+## 公共访问与域名规划
+
+根域当前支持 `/ipns/<名称>/`。Kubo 解析得到的 `/ipfs/<CID>` 表示内容路径，公网 [Worker](geo-worker.mjs) 的[路径路由](ipns-route.mjs)未提供 `https://ethna.me/ipfs/<CID>/` 入口。分享网站时请使用上面的 ENS 或 IPNS 地址。
+
 [EachRoot 官方服务](https://eachroot.org/zh/#domains)使用各产品的 `.com` 域名。KinPin 管理和 IPFS 直连使用 `kinpin.eachroot.com`，KinTalk 评论中继使用 `kintalk.eachroot.com`，KinLink 设备中继使用 `kinlink.eachroot.com`。`ethna.me` 负责 ENS 和 IPNS 网关、DNSLink、托管站点和快照。
 
 部署官方通配网关时，将 [停用域名配置](02-retired-service-hosts.conf) 与 `ethna.me.conf` 一同安装到 Nginx 的 `conf.d`。四个已停用的官方主机直接返回 HTTP 410，防止通配网关在曾承载登录、脚本或配对的域名提供第三方内容。托管站点和快照使用的 `--pin.ethna.me` 后缀不受影响。
 
+[EachRoot 官网](https://eachroot.org/) 已上线，`www.eachroot.org`、`eachroot.com` 和 `www.eachroot.com` 跳转到主站。业务子域独立提供服务。
+
 ## 通过 KinPin 提供固定版本
 
-公共网关可以独立解析公开的 ENS 记录。把一个 `.eth` 站点登记到 KinPin 后，可以在 [KinPin 站点设置](https://kinpin.eachroot.com/settings) 启用「通过公共网关提供已核验版本」。例如 `puremix.eth` 的读者继续使用 `puremix.ethna.me`，KinPin 从服务器上的已固定数据提供站点。
+公共网关可以独立解析公开的 ENS 记录。把一个 `.eth` 站点登记到 KinPin（邻存）后，可以在 [KinPin 站点设置](https://kinpin.eachroot.com/settings) 启用「通过公共网关提供已核验版本」。例如 `puremix.eth` 的读者继续使用 `puremix.ethna.me`，KinPin 从服务器上的已固定数据提供站点。
 
 Nginx 会先向 KinPin 查询对应 `.eth` 站点。设置已开启，且最新的 ENS 内容记录仍指向快照来源时，KinPin 返回核验过的版本。其他请求沿用原有的 Kubo 解析流程。这个入口由通用配置提供，每个站点通过自己的设置启用。[KinPin API](https://github.com/eachroot/kinpin/blob/main/API.md#站点信息和公共网关)
 
