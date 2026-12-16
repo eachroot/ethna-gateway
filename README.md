@@ -8,7 +8,9 @@ Ethna Gateway 为 [EachRoot（森邻）](https://github.com/eachroot) 提供 IPF
 
 同一个根域上的路径页面使用浏览器沙盒隔离，页面无法使用同源存储和 Service Worker。需要这些功能的站点可通过各自的子域访问。
 
-按照 [EachRoot 域名规划](https://eachroot.org/#domains)，`kinpin.eachroot.com` 和 `kinlink.eachroot.com` 分别用于未来的站点管理和设备协同。现有网关、DNSLink、托管站点、快照和 IPFS 节点直连地址保持不变。
+[EachRoot 官方服务](https://eachroot.org/zh/#domains)使用各产品的 `.com` 域名。KinPin 管理和 IPFS 直连使用 `kinpin.eachroot.com`，KinTalk 评论中继使用 `kintalk.eachroot.com`，KinLink 设备中继使用 `kinlink.eachroot.com`。`ethna.me` 负责 ENS 和 IPNS 网关、DNSLink、托管站点和快照。
+
+部署官方通配网关时，将 [停用域名配置](02-retired-service-hosts.conf) 与 `ethna.me.conf` 一同安装到 Nginx 的 `conf.d`。四个已停用的官方主机直接返回 HTTP 410，防止通配网关在曾承载登录、脚本或配对的域名提供第三方内容。托管站点和快照使用的 `--pin.ethna.me` 后缀不受影响。
 
 ## 通过 KinPin 提供固定版本
 
