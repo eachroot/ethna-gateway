@@ -1,81 +1,83 @@
-# Ethna Gateway · ENS 与 IPNS 公共网关
+# [![Ethna Gateway · Public ENS and IPNS gateway](readme-assets/header.svg)](https://ethna.me/?lang=en)
 
-本仓库提供 [EachRoot（森邻）](https://github.com/eachroot) 的两项开源服务。**Ethna Gateway** 让读者通过 [ethna.me](https://ethna.me/) 访问网站，**Ethna DNS** 将 ENS 网站记录转换为 DNSLink 记录。
+**English** · [简体中文](README.zh-CN.md) · **[Open the gateway](https://ethna.me/?lang=en)** · [Service status](https://status.eachroot.org/) · [Deployment](#deployment)
 
-`<name>.ethna.me` 对应 `<name>.eth`。Kubo 使用自建的 `dns.ethna.me` 查询 ENS 网站记录，并根据结果获取 IPFS 或 IPNS 内容。Nginx 保留站内路径，Cloudflare 提供公网 HTTPS。
+Open a `.eth` website or a native IPNS address in your browser. Enter the name and Ethna Gateway finds the content and serves it over HTTPS.
 
-`https://ethna.me/ipns/<IPNS 名称>/` 可以直接访问原始 IPNS，`https://ethna.me/ipns/puremix.eth/` 与 `https://ethna.me/ipns/kinpage.puremix.eth/` 等多级 `.eth` 名称使用 ENS 解析。首页、文章和文件都可以从这个入口打开。打开页面或点击站内链接时，地址栏保留 `ethna.me/ipns/…`，文件路径和查询参数也会传给站点。单级 `.eth` 与原生 IPNS 页面的相对资源地址以对应子域为基准解析；多级 `.eth` 页面通过根域路径直接提供并重写站内资源地址。
+## Try a site
 
-同一个根域上的路径页面使用浏览器沙盒隔离，页面无法使用同源存储和 Service Worker。需要这些功能的站点可通过各自的子域访问。
-
-## 公共访问与域名规划
-
-根域当前支持 `/ipns/<名称>/`。Kubo 解析得到的 `/ipfs/<CID>` 表示内容路径，公网 [Worker](geo-worker.mjs) 的[路径路由](ipns-route.mjs)未提供 `https://ethna.me/ipfs/<CID>/` 入口。分享网站时请使用上面的 ENS 或 IPNS 地址。
-
-[EachRoot 官方服务](https://eachroot.org/zh/#domains)使用各产品的 `.com` 域名。KinPin 管理和 IPFS 直连使用 `kinpin.eachroot.com`，KinTalk 评论中继使用 `kintalk.eachroot.com`，KinLink 设备中继使用 `kinlink.eachroot.com`。`ethna.me` 负责 ENS 和 IPNS 网关、DNSLink、托管站点和快照。
-
-部署官方通配网关时，将 [停用域名配置](02-retired-service-hosts.conf) 与 `ethna.me.conf` 一同安装到 Nginx 的 `conf.d`。四个已停用的官方主机直接返回 HTTP 410，防止通配网关在曾承载登录、脚本或配对的域名提供第三方内容。托管站点和快照使用的 `--pin.ethna.me` 后缀不受影响。
-
-[EachRoot 官网](https://eachroot.org/) 已上线，`www.eachroot.org`、`eachroot.com` 和 `www.eachroot.com` 跳转到主站。业务子域独立提供服务。
-
-## 通过 KinPin 提供固定版本
-
-公共网关可以独立解析公开的 ENS 记录。把一个 `.eth` 站点登记到 KinPin（邻存）后，可以在 [KinPin 站点设置](https://kinpin.eachroot.com/settings) 启用「通过公共网关提供已核验版本」。例如 `puremix.eth` 的读者继续使用 `puremix.ethna.me`，KinPin 从服务器上的已固定数据提供站点。
-
-Nginx 会先向 KinPin 查询对应 `.eth` 站点。设置已开启，且最新的 ENS 内容记录仍指向快照来源时，KinPin 返回核验过的版本。其他请求沿用原有的 Kubo 解析流程。这个入口由通用配置提供，每个站点通过自己的设置启用。[KinPin API](https://github.com/eachroot/kinpin/blob/main/API.md#站点信息和公共网关)
-
-## 首页
-
-[ethna.me 首页](https://ethna.me/)由现有网关 Worker 提供。页面按浏览器语言选择中文或英文，也能手动切换。首屏以 Puremix 演示从 ENS 名称到网关地址的转换，下方提供两种真实访问入口。输入单级 `.eth` 名称会打开对应站点子域，输入原生 IPNS 名称或以 `/ipns/` 开头的地址会打开根域路径。表单通过 HTTP 跳转打开站点，关闭 JavaScript 时也能使用。
-
-### Worker 发布
-
-在项目目录运行 `node --test homepage/home.test.mjs` 可以检查页面语言、地址转换和静态资源路由。发布脚本通过 Cloudflare 的内容更新接口上传 `ethna-geo-gateway` 的模块，同时保留线上 Worker 的绑定和路由。[Cloudflare 内容更新接口](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/content/methods/update/)
-
-仓库迁移后，请在 Cloudflare Workers Builds 中核对 `ethna-geo-gateway` 绑定的仓库是否为 [eachroot/ethna-gateway](https://github.com/eachroot/ethna-gateway)，生产分支是否为 `main`。推送或合并到 `main` 后，检查对应提交的构建日志，确认先运行 `node --test homepage/home.test.mjs`，通过后执行 `node scripts/deploy-worker.mjs` 发布 Worker。发布命令提供 `CLOUDFLARE_ACCOUNT_ID`，Workers Builds 提供构建令牌。本地可运行 `node scripts/deploy-worker.mjs --dry-run` 检查上传清单。[Workers Builds 配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
-
-| 文件 | 上传类型 |
+| What you have | What to share |
 | --- | --- |
-| `geo-worker.mjs`、`ipns-route.mjs`、`homepage/theme.mjs`、`homepage/home.mjs`、`homepage/error-page.mjs`、`homepage/seo.mjs` | `application/javascript+module` |
-| `homepage/home.css`、`homepage/home.js`、`homepage/brand/logo.svg` | `text/plain` |
-| `homepage/bricolage.woff2`、`homepage/brand/favicon.png`、`homepage/brand/favicon.ico`、`homepage/brand/apple-touch-icon.png`、`homepage/brand/social.png` | `application/octet-stream` |
+| An ENS name like `puremix.eth` | [puremix.ethna.me](https://puremix.ethna.me/) |
+| The same ENS name, keeping the path | [ethna.me/ipns/puremix.eth/](https://ethna.me/ipns/puremix.eth/) |
+| A nested ENS name | `https://ethna.me/ipns/kinpage.puremix.eth/` |
+| A native IPNS name | [ethna.me/ipns/k51qzi5u…qi5g16w/](https://ethna.me/ipns/k51qzi5uqu5dibskauhaqkm0kc5esm5p4v5nu7xvy9zfjnybyqydc73qi5g16w/) |
 
-### 品牌与搜索
+The first two links both resolve ENS. Open the same post with each link and compare the subdomain and path in the address bar. For a native IPNS name, use `https://ethna.me/ipns/<name>/`.
 
-字标沿用项目的 Bricolage Grotesque 字体并转为曲线。首页和网关提示页共用图标，分享卡片为 1200 × 630 PNG。[品牌文件](homepage/brand/) · [字体许可证](homepage/OFL-Bricolage-Grotesque.txt)
+> [!IMPORTANT]
+> The public gateway returns HTTP 403 for site requests that Cloudflare classifies as `CN`. The [regional access rule](geo-worker.mjs) also applies to the example sites above.
+>
+> An `/ipfs/<CID>` result identifies content. The public [root domain route](ipns-route.mjs) serves sites under `/ipns/` only. A link like `https://ethna.me/ipfs/<CID>/` will not open the site.
 
-首页以根域为默认入口。`/?lang=en` 和 `/?lang=zh` 有各自的 canonical、语言标记和分享文案。`/sitemap.xml` 列出这三个入口，`/robots.txt` 指向站点地图。根域的 `/ipns/` 镜像带有 `X-Robots-Tag: noindex`，站点发布者通过各自的子域提供页面和相应的搜索元数据。
+## From a name to a web page
 
-## 自建 DNSLink 解析
+[EachRoot](https://github.com/eachroot) runs Ethna DNS to turn ENS website records into DNSLink records. Kubo queries `dns.ethna.me` and fetches IPFS or IPNS content. Nginx preserves the path and Cloudflare provides public HTTPS.
 
-`https://dns.ethna.me/dns-query` 使用 eth.limo 开源的 `dweb-proxy-api`，通过以太坊 RPC 读取 ENS 的 `contenthash`。解析器用 Redis 缓存结果，DNSLink TXT 的有效期为 300 秒。默认 RPC 是 `ethereum.publicnode.com`，可以通过 Compose 环境变量 `ETHNA_ETH_RPC_ENDPOINT` 指定其他地址。 [开源解析器配置](https://github.com/ethlimo/dweb-proxy-api/blob/main/local_gateway/docker-compose.yml)
+- **Subdomains** map `<name>.eth` to `<name>.ethna.me`. Use a dedicated subdomain if a site depends on origin storage or service workers.
+- **Root domain paths** keep `ethna.me/ipns/…` in the address bar across articles, images and files, preserving paths and query parameters. Single-label ENS and native IPNS pages resolve relative assets against their subdomains. The gateway serves nested ENS names directly under the root path and rewrites local asset URLs. Browser sandboxing isolates these pages, so they cannot use same-origin storage or service workers.
 
-Kubo 用二进制 DNS `POST` 查询。浏览器或 `curl` 可通过 `GET` 查看 JSON 结果。
+## Serve a verified copy with KinPin
 
-```bash
+The gateway can resolve public ENS names on its own. If you register a `.eth` site with [KinPin](https://github.com/eachroot/kinpin), you can also [open the site settings](https://kinpin.eachroot.com/console/sites) and enable serving a verified copy through the public gateway. Readers keep using the same address, such as `puremix.ethna.me`.
+
+Nginx checks with KinPin first. KinPin serves the verified snapshot only when the setting is on and the latest ENS content record still matches its source. Other traffic follows the usual Kubo path. Each site controls this option through the [KinPin API](https://github.com/eachroot/kinpin/blob/main/API.md#站点信息和公共网关).
+
+## Run a DNSLink resolver
+
+The resolver at `https://dns.ethna.me/dns-query` uses eth.limo's [dweb-proxy-api](https://github.com/ethlimo/dweb-proxy-api/blob/main/local_gateway/docker-compose.yml) to read the ENS `contenthash` through Ethereum RPC. Redis caches results. The DNSLink TXT lifetime is 300 seconds. To change the default RPC endpoint from `ethereum.publicnode.com`, set `ETHNA_ETH_RPC_ENDPOINT` in the Compose environment.
+
+Kubo sends binary DNS queries by POST. Inspect the JSON result with a GET request.
+
+```sh
 curl -fsS 'https://dns.ethna.me/dns-query?name=_dnslink.puremix.eth&type=TXT'
 ```
 
-Nginx 将 `dns.ethna.me` 的 `/dns-query` 转给解析器，稳态上限为每秒 15 个请求，突发额度为 30。解析器和 Redis 都没有映射宿主机端口。
+Nginx forwards `/dns-query` on `dns.ethna.me` to the resolver. The limit is 15 requests per second with a burst of 30. Neither the resolver nor Redis publishes a host port.
 
-## 部署
+<a name="部署"></a>
 
-- 服务器项目目录为 `/home/ubuntu/app/ethna-gateway`。Docker Compose 使用现有 Nginx 所在的 `my_net`，Kubo 的可写 RPC 仅监听容器的回环地址。
-- `ethna.me.conf` 安装在 `/home/ubuntu/app/nginx/conf.d/`。通配源站证书保存在现有的 `nginx/ssl/` 目录。
-- Cloudflare 使用开启代理的 `ethna.me` 和 `*.ethna.me` A 记录以及 Full (strict) 模式。站点可通过根域的 `/ipns/` 路径或单级子域访问。原始 IPNS 的子域使用 Kubo 规范化后的 IPNS 名称。
-- 首次部署时先运行 `docker compose up -d ens-resolver`，再安装 Nginx 配置并执行 `docker exec nginx nginx -t`。平滑重载后验证公网 DNSLink，再启动 Kubo。
-- Kubo 按需获取并缓存内容，缓存会被回收。长期离线访问仍需要在线节点固定站点内容，并维持 IPNS 记录有效。
+## Deployment
 
-## 地区访问
+For a new deployment, adapt the domains, certificates, external network and resolver addresses in the [Compose file](compose.yaml), [Kubo initialization script](configure-kubo.sh) and [Nginx example](ethna.me.conf). Start the resolver, verify DNSLink through Nginx, then start Kubo. Keep the writable RPC on container loopback. Kubo garbage-collects cached content, so long-term availability requires a node that pins the site and keeps the IPNS record valid.
 
-- Cloudflare Worker `ethna-geo-gateway` 绑定 `ethna.me/*` 与 `*.ethna.me/*`，对 Cloudflare 归类为 `CN` 的请求返回带连接信息的中文 403。
-- Worker 使用 `ETHNA_ORIGIN_TOKEN` 验证回源请求。Nginx 在 `/home/ubuntu/app/nginx/ssl/ethna-origin-access.map` 中用 `~^<密钥>$ 1;` 匹配整个请求头。该文件权限为 `0600`，修改密钥时应同步更新两处。
-- 根域请求和 `CN` 子域请求会绕过 Cloudflare CDN 缓存。Worker 若未运行，访问仍需通过 Nginx 的回源验证。
-- 如需恢复 `/ipns/` 入口跳转到站点子域的行为，将 Worker 切回此前使用跳转的版本。若要彻底下线 `/ipns/` 入口，移除为根域新增的 DNS 记录、Worker 路由和缓存规则，再恢复启用该入口前的 Kubo 和 Nginx 配置。验证 `puremix.ethna.me` 仍可访问。
+<details>
+<summary>Production domains, server configuration and recovery</summary>
 
-在服务器上可用以下命令检查服务。
+### Public domains
 
-```bash
+[EachRoot services](https://eachroot.org/#domains) use `kinpin.eachroot.com` for KinPin management and direct IPFS access, `kintalk.eachroot.com` for comments and `kinlink.eachroot.com` for device traffic. The [main website](https://eachroot.org/) also receives redirects from `www.eachroot.org`, `eachroot.com` and `www.eachroot.com`. Ethna handles ENS and IPNS sites, DNSLink, hosted sites and snapshots.
+
+Install the [retired host rules](02-retired-service-hosts.conf) alongside `ethna.me.conf` in Nginx's `conf.d`. Four retired hosts return HTTP 410. This prevents the wildcard gateway from serving third-party content on former sign-in, script and pairing domains. The `--pin.ethna.me` suffix remains available for hosted sites and snapshots.
+
+### Server configuration
+
+- Compose runs in `/home/ubuntu/app/ethna-gateway` on the existing Nginx network `my_net`. Kubo's writable RPC listens on container loopback.
+- Install `ethna.me.conf` under `/home/ubuntu/app/nginx/conf.d/`. Keep the wildcard origin certificate under `nginx/ssl/`.
+- Use proxied A records for `ethna.me` and `*.ethna.me` with Cloudflare Full (strict). The public routes are the root `/ipns/` path and single-level subdomains. Native IPNS subdomains use Kubo's normalized names.
+- On first deployment run `docker compose up -d ens-resolver`, install the Nginx configuration and run `docker exec nginx nginx -t`. Reload gracefully after validation, check public DNSLink and start Kubo.
+
+### Access and recovery
+
+The `ethna-geo-gateway` Worker runs on `ethna.me/*` and `*.ethna.me/*`. Restricted site requests receive a Chinese 403 page with connection details. Root requests and subdomain requests classified as `CN` bypass the Cloudflare CDN cache.
+
+The Worker uses `ETHNA_ORIGIN_TOKEN` to authenticate requests to Nginx. Match the full header with `~^<secret>$ 1;` in `/home/ubuntu/app/nginx/ssl/ethna-origin-access.map` (mode `0600`). Rotate both copies together. Origin checks still apply when the Worker is offline.
+
+To restore redirects from `/ipns/` to subdomains, roll back to the Worker version that issued redirects. To retire the route, remove the root records, Worker route and cache rules added for it. Restore the previous Kubo and Nginx configuration and confirm `puremix.ethna.me` still works.
+
+Run these checks on the server.
+
+```sh
 cd /home/ubuntu/app/ethna-gateway
 docker compose ps
 docker compose exec -T kubo ipfs config --json DNS.Resolvers
@@ -85,6 +87,30 @@ curl -fsSI https://puremix.ethna.me/
 curl -fsSI https://ethna.me/ipns/puremix.eth/
 ```
 
-如需恢复第三方 ENS 解析，把 `configure-kubo.sh` 中 `eth.` 的地址改回 `https://dns.eth.limo/dns-query`，运行 `docker compose up -d --no-deps --force-recreate kubo`，然后再次检查 ENS 名称解析。
+To restore third-party ENS resolution, set the `eth.` resolver in `configure-kubo.sh` to `https://dns.eth.limo/dns-query`, run `docker compose up -d --no-deps --force-recreate kubo` and check ENS resolution again.
 
-如需下线，移除 Cloudflare 的根域和通配网关记录，将 `ethna.me.conf` 移出 Nginx 的 `*.conf` 加载范围，运行 `docker exec nginx nginx -t` 并在检查成功后平滑重载。最后在项目目录运行 `docker compose stop`，可保留节点数据。
+To take the gateway offline, remove the root and wildcard gateway records, move `ethna.me.conf` outside the Nginx `*.conf` include, run `docker exec nginx nginx -t` and reload gracefully if it succeeds. Run `docker compose stop` in the project directory to preserve the node data.
+
+</details>
+
+## Homepage
+
+The gateway Worker serves [ethna.me](https://ethna.me/). The page follows the browser language and includes an English and Chinese switch. Try the Puremix example or type a name. Single-label ENS names open a subdomain. Nested ENS names, native IPNS names and `/ipns/` inputs open a root path. The form uses an HTTP redirect and works with JavaScript disabled.
+
+### Worker release
+
+Run `node --test homepage/home.test.mjs` to check language selection, URL conversion and asset routing. The [content update API](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/content/methods/update/) updates the Worker modules while preserving the live bindings and routes.
+
+Check that [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) tracks [eachroot/ethna-gateway](https://github.com/eachroot/ethna-gateway) on `main`. Check the build log for the pushed commit. The tests must pass before `node scripts/deploy-worker.mjs` runs. Supply `CLOUDFLARE_ACCOUNT_ID` to the deploy command. Workers Builds supplies its build token. Preview the upload manifest with `node scripts/deploy-worker.mjs --dry-run`.
+
+| File | Upload type |
+| --- | --- |
+| `geo-worker.mjs`, `ipns-route.mjs`, `homepage/theme.mjs`, `homepage/home.mjs`, `homepage/error-page.mjs`, `homepage/seo.mjs` | `application/javascript+module` |
+| `homepage/home.css`, `homepage/home.js`, `homepage/brand/logo.svg` | `text/plain` |
+| `homepage/bricolage.woff2`, `homepage/brand/favicon.png`, `homepage/brand/favicon.ico`, `homepage/brand/apple-touch-icon.png`, `homepage/brand/social.png` | `application/octet-stream` |
+
+### Branding and search
+
+The wordmark uses outlined Bricolage Grotesque. The homepage and error pages share an icon. The social image is a 1200 × 630 PNG. [Brand files](homepage/brand/) · [Font license](homepage/OFL-Bricolage-Grotesque.txt)
+
+The root page and its `/?lang=en` and `/?lang=zh` variants have canonical links, language tags and sharing metadata. `/robots.txt` points to `/sitemap.xml`, which lists all three URLs. The root `/ipns/` mirror sends `X-Robots-Tag: noindex`. Publishers serve their own search metadata on their subdomains.
