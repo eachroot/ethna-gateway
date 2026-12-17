@@ -1,3 +1,5 @@
+<a name="ethna-gateway--ens-与-ipns-公共网关"></a>
+
 # [![Ethna Gateway · Public ENS and IPNS gateway](readme-assets/header.svg)](https://ethna.me/?lang=en)
 
 **English** · [简体中文](README.zh-CN.md) · **[Open the gateway](https://ethna.me/?lang=en)** · [Service status](https://status.eachroot.org/) · [Deployment](#deployment)
@@ -27,11 +29,17 @@ The first two links both resolve ENS. Open the same post with each link and comp
 - **Subdomains** map `<name>.eth` to `<name>.ethna.me`. Use a dedicated subdomain if a site depends on origin storage or service workers.
 - **Root domain paths** keep `ethna.me/ipns/…` in the address bar across articles, images and files, preserving paths and query parameters. Single-label ENS and native IPNS pages resolve relative assets against their subdomains. The gateway serves nested ENS names directly under the root path and rewrites local asset URLs. Browser sandboxing isolates these pages, so they cannot use same-origin storage or service workers.
 
+<a name="通过-kinpin-提供固定版本"></a>
+
 ## Serve a verified copy with KinPin
 
-The gateway can resolve public ENS names on its own. If you register a `.eth` site with [KinPin](https://github.com/eachroot/kinpin), you can also [open the site settings](https://kinpin.eachroot.com/console/sites) and enable serving a verified copy through the public gateway. Readers keep using the same address, such as `puremix.ethna.me`.
+The gateway can resolve public ENS names on its own. For a single-label name such as `puremix.eth`, you can also serve a verified copy from [KinPin](https://github.com/eachroot/kinpin). Readers keep using the same address, such as `puremix.ethna.me`.
+
+After registering the site, open [your KinPin sites](https://kinpin.eachroot.com/console/sites), select the matching `.eth` site and open its settings. Under **Public gateway**, enable serving the verified copy and save the gateway settings.
 
 Nginx checks with KinPin first. KinPin serves the verified snapshot only when the setting is on and the latest ENS content record still matches its source. Other traffic follows the usual Kubo path. Each site controls this option through the [KinPin API](https://github.com/eachroot/kinpin/blob/main/API.md#站点信息和公共网关).
+
+<a name="自建-dnslink-解析"></a>
 
 ## Run a DNSLink resolver
 
@@ -54,6 +62,8 @@ For a new deployment, adapt the domains, certificates, external network and reso
 <details>
 <summary>Production domains, server configuration and recovery</summary>
 
+<a name="公共访问与域名规划"></a>
+
 ### Public domains
 
 [EachRoot services](https://eachroot.org/#domains) use `kinpin.eachroot.com` for KinPin management and direct IPFS access, `kintalk.eachroot.com` for comments and `kinlink.eachroot.com` for device traffic. The [main website](https://eachroot.org/) also receives redirects from `www.eachroot.org`, `eachroot.com` and `www.eachroot.com`. Ethna handles ENS and IPNS sites, DNSLink, hosted sites and snapshots.
@@ -66,6 +76,8 @@ Install the [retired host rules](02-retired-service-hosts.conf) alongside `ethna
 - Install `ethna.me.conf` under `/home/ubuntu/app/nginx/conf.d/`. Keep the wildcard origin certificate under `nginx/ssl/`.
 - Use proxied A records for `ethna.me` and `*.ethna.me` with Cloudflare Full (strict). The public routes are the root `/ipns/` path and single-level subdomains. Native IPNS subdomains use Kubo's normalized names.
 - On first deployment run `docker compose up -d ens-resolver`, install the Nginx configuration and run `docker exec nginx nginx -t`. Reload gracefully after validation, check public DNSLink and start Kubo.
+
+<a name="地区访问"></a>
 
 ### Access and recovery
 
@@ -93,9 +105,13 @@ To take the gateway offline, remove the root and wildcard gateway records, move 
 
 </details>
 
+<a name="首页"></a>
+
 ## Homepage
 
 The gateway Worker serves [ethna.me](https://ethna.me/). The page follows the browser language and includes an English and Chinese switch. Try the Puremix example or type a name. Single-label ENS names open a subdomain. Nested ENS names, native IPNS names and `/ipns/` inputs open a root path. The form uses an HTTP redirect and works with JavaScript disabled.
+
+<a name="worker-发布"></a>
 
 ### Worker release
 
@@ -108,6 +124,8 @@ Check that [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/buil
 | `geo-worker.mjs`, `ipns-route.mjs`, `homepage/theme.mjs`, `homepage/home.mjs`, `homepage/error-page.mjs`, `homepage/seo.mjs` | `application/javascript+module` |
 | `homepage/home.css`, `homepage/home.js`, `homepage/brand/logo.svg` | `text/plain` |
 | `homepage/bricolage.woff2`, `homepage/brand/favicon.png`, `homepage/brand/favicon.ico`, `homepage/brand/apple-touch-icon.png`, `homepage/brand/social.png` | `application/octet-stream` |
+
+<a name="品牌与搜索"></a>
 
 ### Branding and search
 
