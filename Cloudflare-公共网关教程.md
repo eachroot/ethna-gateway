@@ -16,7 +16,7 @@ flowchart LR
     K -->|"解析 IPNS，按当前 CID 取内容"| I["IPFS 网络<br/>网页、图片和其他文件"]
 ```
 
-Cloudflare 接住公开域名和 HTTPS。Nginx 从 `puremix.ethna.me` 取出 `puremix`，把请求的上游主机名改成 `puremix.eth`。例如浏览器打开 `/archive.html`，传给 Kubo 的路径仍是 `/archive.html`。
+Cloudflare 负责解析对外使用的域名，并处理 HTTPS 请求。Nginx 从 `puremix.ethna.me` 取出 `puremix`，把请求的上游主机名改成 `puremix.eth`。例如浏览器打开 `/archive.html`，传给 Kubo 的路径仍是 `/archive.html`。
 
 Kubo 通过 DNSLink 解析器查询 ENS 网站记录。如果记录指向 IPNS，Kubo 会先解析出当前版本的 CID，再取所需的内容块。如果记录直接指向 IPFS，Kubo 就按记录给出的 CID 取内容。 [ENS 网站记录](https://support.ens.domains/en/articles/17452873-add-a-decentralised-website-to-your-name) · [Kubo 的 ENS DNSLink 配置](https://eth-limo.gitbook.io/documentation/intermediate/using-eth.limo-with-ipfs-kubo)
 
@@ -41,7 +41,7 @@ dig +short NS ethna.me
 
 ## 3. 启动 Kubo
 
-在服务器上的工作目录创建 `compose.yaml`。示例固定了已用于此部署的 Kubo v0.43.2 镜像，并把数据保存在 Docker 卷中。
+在服务器上的工作目录创建 `compose.yaml`。示例沿用这套部署的 Kubo 镜像，版本固定为 v0.43.2，并把数据保存在 Docker 卷中。
 
 ```yaml
 name: ethna-gateway
@@ -244,7 +244,7 @@ curl -fsSI https://puremix.ethna.me/avatar.png
 
 ## 6. 按地区返回中文 403
 
-`ethna.me` 还部署了一个 Cloudflare Worker。它把被识别为中国大陆的访问拦在边缘，返回真正的 HTTP `403`。页面可以显示本次访问的 IP、地区和请求编号，方便访客向站点管理员反馈。境外请求通过 Worker 转发到原来的 Nginx。 [Worker 路由](https://developers.cloudflare.com/workers/configuration/routing/routes/) · [Worker 请求的地区信息](https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties)
+`ethna.me` 还部署了一个 Cloudflare Worker。它在边缘节点拦截判定为来自中国大陆的请求，返回 HTTP `403` 状态码。页面可以显示本次访问的 IP、地区和请求编号，方便访客向站点管理员反馈。境外请求通过 Worker 转发到原来的 Nginx。 [Worker 路由](https://developers.cloudflare.com/workers/configuration/routing/routes/) · [Worker 请求的地区信息](https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties)
 
 创建一个 Worker，保存以下示例代码。页面正文可以替换成自己的 HTML。
 
@@ -257,7 +257,7 @@ export default {
         }
 
         if (request.cf?.country === "CN") {
-            const page = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>403</title><h1>当前网络无法访问此站点</h1><p>你的访问 IP 被识别为中国大陆。此网关暂未对该地区开放。</p></html>';
+            const page = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>403</title><h1>当前网络无法访问此站点</h1><p>系统判断你当前使用的 IP 地址位于中国大陆。此网关暂未对该地区开放。</p></html>';
             return new Response(request.method === "HEAD" ? null : page, {
                 status: 403,
                 headers: {
@@ -387,6 +387,6 @@ curl -sSI --resolve puremix.ethna.me:443:127.0.0.1 \
 | 访问超时或返回 `504` | 先用 `ipfs name resolve` 检查 IPNS，再检查 IPFS 网络是否有节点提供所需内容 |
 | 境外访问意外返回 `403` | Worker 通配路由是否生效，Worker Secret 和 Nginx 匹配文件中的密钥是否一致 |
 
-以后发布新文章时，邻页更新同一个 IPNS 所指向的 CID，读者可以继续用原来的 HTTPS 地址。新版显示速度取决于 IPNS 传播和缓存。 [IPNS 更新机制](https://docs.ipfs.tech/concepts/ipns/)
+以后发布新文章时，邻页更新同一个 IPNS 所指向的 CID，读者可以继续用原来的 HTTPS 地址。读者多久能看到新版，取决于 IPNS 记录的传播速度和缓存更新时间。 [IPNS 更新机制](https://docs.ipfs.tech/concepts/ipns/)
 
 Kubo 收到请求时先读本地已有的内容块，缺什么就取什么。示例每隔 15 分钟检查缓存用量，达到约 6.4 GB 的清理水位后回收可清理的内容块。要让发布电脑关机后仍可长期访问，需要在线节点固定站点根 CID，同时保持 IPNS 记录有效。 [IPFS 固定与持久化](https://docs.ipfs.tech/concepts/persistence/) · [Kubo 缓存回收配置](https://github.com/ipfs/kubo/blob/v0.43.2/docs/config.md#datastore)
